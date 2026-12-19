@@ -1,9 +1,6 @@
-# Example Mod
+# cartograph
 
-## Setup
+generate a world based on some biomes you paint. depends on novoatlas. 
 
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
-
-## License
-
-This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
+# license
+all rights reserved to prevent ai slop ports of my mod. if you're a non-vibecoder, hit me up on [discord](<https://github.com/itsmiir/cartograph.git>) @itsmiir and i will give you written permission to do stuff with this code.
