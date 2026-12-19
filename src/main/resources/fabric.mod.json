@@ -2,28 +2,28 @@
 	"schemaVersion": 1,
 	"id": "cartograph",
 	"version": "${version}",
-	"name": "Example Mod",
+	"name": "Cartograph",
 	"description": "This is an example description! Tell everyone what your mod is about!",
 	"authors": [
-		"Me!"
+		"miir"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://modrinth.com/mod/cartograph",
+		"sources": "https://github.com/itsmiir/cartograph"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/modid/icon.png",
+	"icon": "assets/cartograph/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.example.ExampleMod"
+			"com.miir.Cartograph"
 		],
 		"client": [
-			"com.example.client.ExampleModClient"
+			"com.miir.client.CartographClient"
 		]
 	},
 	"mixins": [
-		"modid.mixins.json",
+		"cartograph.mixins.json",
 		{
 			"config": "modid.client.mixins.json",
 			"environment": "client"
@@ -33,6 +33,7 @@
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.3",
 		"java": ">=25",
-		"fabric-api": "*"
+		"fabric-api": "*",
+		"novoatlas": ">=1.10.0"
 	}
 }
