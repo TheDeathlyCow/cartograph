@@ -1,0 +1,6 @@
+{
+  "generator.cartograph.cartograph": "Cartograph",
+  "generator.cartograph.cartograph.info": "Paint biomes and have the game generate terrain to match!",
+  "createWorld.customize.cartograph": "Biome Painting",
+  "createWorld.customize.cartograph.generate": "Generate world!"
+}

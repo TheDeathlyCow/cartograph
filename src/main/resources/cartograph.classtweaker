@@ -1,0 +1,5 @@
+classTweaker  v1  official
+
+accessible class net/minecraft/client/gui/screens/worldselection/CreateWorldScreen$WorldTab
+
+#mutable field net/minecraft/client/gui/screens/worldselection/PresetEditor EDITORS Ljava/util/ImmutableCollections/MapN;
