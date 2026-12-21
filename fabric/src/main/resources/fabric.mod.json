@@ -17,14 +17,15 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-            "com.miir.cartograph.fabric.Cartograph"
+            "com.miir.cartograph.fabric.CartographFabric"
 		],
 		"client": [
-			"com.miir.cartograph.fabric.client.CartographClient"
+			"com.miir.cartograph.fabric.client.CartographClientFaric"
 		]
 	},
 	"mixins": [
 		"${mod_id}.mixins.json",
+		"${mod_id}.fabric.mixins.json",
 		{
 			"config": "${mod_id}.client.mixins.json",
 			"environment": "client"

@@ -19,6 +19,10 @@ public class Cartograph {
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	public static void initialize() {
+		// init logic called from loader entry points
+	}
+
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
