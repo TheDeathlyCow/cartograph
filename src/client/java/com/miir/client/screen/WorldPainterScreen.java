@@ -2,6 +2,9 @@ package com.miir.client.screen;
 
 import com.ibm.icu.text.Collator;
 import com.miir.client.gui.components.PaintableViewportComponent;
+import com.thedeathlycow.novoatlas.impl.v2.image.atlas.map.biome.ColorMappingData;
+import com.thedeathlycow.novoatlas.impl.v2.image.atlas.map.biome.ColorMappings;
+import com.thedeathlycow.novoatlas.impl.v2.registry.NovoAtlasRegistries;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -19,16 +22,15 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import org.jspecify.annotations.Nullable;
 
 import java.awt.*;
-import java.util.Comparator;
+import java.util.*;
 import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
 
 public class WorldPainterScreen extends Screen {
 
@@ -51,6 +53,9 @@ public class WorldPainterScreen extends Screen {
     private WorldPainterScreen.BiomeList list;
     private @Nullable Holder<Biome> activeBiome;
 
+    public HashMap<ResourceKey<Biome>, Integer> biomeMapping;
+
+
     private PaintableViewportComponent viewport;
 
 
@@ -60,6 +65,7 @@ public class WorldPainterScreen extends Screen {
         this.context = context;
         this.biomes = context.worldgenLoadContext().lookupOrThrow(Registries.BIOME);
         this.activeBiome = this.biomes.get(Biomes.PLAINS).or(() -> this.biomes.listElements().findAny()).orElse(null);
+        this.buildBiomeMapping();
     }
 
     @Override
@@ -96,9 +102,10 @@ public class WorldPainterScreen extends Screen {
     }
 
     protected void buildViewport() {
-        PaintableViewportComponent component = new PaintableViewportComponent(this.minecraft, 0, 0, this.getContentHeight(), this.getContentHeight());
+        PaintableViewportComponent component = new PaintableViewportComponent(this.minecraft, 0, 0, this.getContentHeight());
         this.layout.addChild(component);
         this.viewport = component;
+        this.viewport.currentColor = this.biomeMapping.get(this.activeBiome.unwrapKey().get());
     }
 
     @Override
@@ -128,6 +135,27 @@ public class WorldPainterScreen extends Screen {
         this.minecraft.gui.setScreen(parent);
     }
 
+    private void buildBiomeMapping() {
+//        first use novoatlas biome mappings
+        this.biomeMapping = new HashMap<>();
+        Registry<ColorMappingData> registry = this.context.worldgenLoadContext().lookupOrThrow(NovoAtlasRegistries.COLOR_MAPPING);
+        registry.forEach((data -> data.biomes().forEach(((colorString, biomeHolder) -> {
+            if (biomeHolder.isPresent() && biomeHolder.get().unwrapKey().isPresent()) {
+                int color = Integer.parseInt(colorString.substring(1), 16);
+                ResourceKey<Biome> biomeKey = biomeHolder.get().unwrapKey().get();
+                this.biomeMapping.put(biomeKey, 0xFF_000000 | color);
+            }
+        }))));
+//        fill the rest of the biomes
+        this.biomes.listElementIds().forEach((biomeKey -> {
+            if (!this.biomeMapping.containsKey(biomeKey)) {
+                this.biomeMapping.put(biomeKey, 0xFF_000000 | biomeKey.hashCode()); // mask alpha channel
+            }
+        }));
+
+
+    }
+
     private class BiomeList extends ObjectSelectionList<WorldPainterScreen.BiomeList.Entry> {
         private BiomeList(int headerHeight, int contentHeight) {
             super(
@@ -155,7 +183,7 @@ public class WorldPainterScreen extends Screen {
             String lowercaseFilter = filter.toLowerCase(Locale.ROOT);
             List<WorldPainterScreen.BiomeList.Entry> list = WorldPainterScreen.this.biomes
                     .listElements()
-                    .map(x$0 -> new WorldPainterScreen.BiomeList.Entry((Holder.Reference<Biome>)x$0))
+                    .map(Entry::new)
                     .sorted(Comparator.comparing(e -> e.name.getString(), localeCollator))
                     .filter(entry -> filter.isEmpty() || entry.name.getString().toLowerCase(Locale.ROOT).contains(lowercaseFilter))
                     .toList();
@@ -167,6 +195,11 @@ public class WorldPainterScreen extends Screen {
             super.setSelected(selected);
             if (selected != null) {
                 WorldPainterScreen.this.activeBiome = selected.biome;
+                if (WorldPainterScreen.this.viewport != null) {
+                    WorldPainterScreen.this.viewport.currentColor = WorldPainterScreen.this.biomeMapping.get(selected.biome.key());
+                    System.out.println(Integer.toHexString(WorldPainterScreen.this.biomeMapping.get(selected.biome.key())));
+
+                }
             }
         }
 
@@ -192,7 +225,7 @@ public class WorldPainterScreen extends Screen {
 
             @Override
             public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
-                graphics.text(WorldPainterScreen.this.font, this.name, this.getContentX() + 5, this.getContentY() + 2, -1);
+                graphics.text(WorldPainterScreen.this.font, this.name, this.getContentX() + 5, this.getContentY() + 2, 0xFF_00_00_00 | WorldPainterScreen.this.biomeMapping.get(this.biome.key()));
             }
 
             @Override
