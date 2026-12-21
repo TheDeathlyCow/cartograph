@@ -1,4 +1,4 @@
-package com.miir.client.screen;
+package com.miir.cartograph.client.screen;
 
 import com.ibm.icu.text.Collator;
 import com.miir.client.gui.components.PaintableViewportComponent;

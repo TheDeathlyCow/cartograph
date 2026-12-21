@@ -1,7 +1,7 @@
-package com.miir.client.mixin;
+package com.miir.cartograph.client.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.miir.client.screen.CartographScreens;
+import com.miir.cartograph.client.screen.CartographScreens;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;

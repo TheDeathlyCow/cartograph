@@ -1,6 +1,6 @@
-package com.miir.client.screen;
+package com.miir.cartograph.client.screen;
 
-import com.miir.registry.CartographRegistryKeys;
+import com.miir.cartograph.registry.CartographRegistryKeys;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import org.jetbrains.annotations.Nullable;

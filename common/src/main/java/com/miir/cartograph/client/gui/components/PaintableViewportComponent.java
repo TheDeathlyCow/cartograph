@@ -1,6 +1,6 @@
-package com.miir.client.gui.components;
+package com.miir.cartograph.client.gui.components;
 
-import com.miir.Cartograph;
+import com.miir.cartograph.Cartograph;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

@@ -1,6 +1,6 @@
-package com.miir.registry;
+package com.miir.cartograph.registry;
 
-import com.miir.Cartograph;
+import com.miir.cartograph.Cartograph;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;

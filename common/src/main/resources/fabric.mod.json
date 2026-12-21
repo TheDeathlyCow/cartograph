@@ -16,7 +16,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.miir.Cartograph"
+            "com.miir.cartograph.Cartograph"
 		],
 		"client": [
 			"com.miir.client.CartographClient"

@@ -1,8 +1,8 @@
-package com.miir.client.mixin;
+package com.miir.cartograph.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.miir.client.screen.WorldPainterScreen;
-import com.miir.registry.CartographRegistryKeys;
+import com.miir.cartograph.client.screen.WorldPainterScreen;
+import com.miir.cartograph.registry.CartographRegistryKeys;
 import net.minecraft.client.gui.screens.worldselection.PresetEditor;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.Holder;
