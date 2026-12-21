@@ -1,7 +1,7 @@
 package com.miir.cartograph.client.screen;
 
 import com.ibm.icu.text.Collator;
-import com.miir.client.gui.components.PaintableViewportComponent;
+import com.miir.cartograph.client.gui.components.PaintableViewportComponent;
 import com.thedeathlycow.novoatlas.impl.v2.image.atlas.map.biome.ColorMappingData;
 import com.thedeathlycow.novoatlas.impl.v2.image.atlas.map.biome.ColorMappings;
 import com.thedeathlycow.novoatlas.impl.v2.registry.NovoAtlasRegistries;
