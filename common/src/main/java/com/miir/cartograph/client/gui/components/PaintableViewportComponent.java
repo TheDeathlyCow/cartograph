@@ -16,12 +16,9 @@ import org.joml.Vector2d;
 import org.joml.Vector2i;
 
 public class PaintableViewportComponent extends AbstractWidget {
-    protected static final int DEFAULT_X = 256;
-    protected static final int DEFAULT_Y = 256;
 
     protected static final int DEFAULT_WIDTH = 100;
-    protected static final int DEFAULT_HEIGHT = 100;
-
+    protected static final int DEFAULT_PAINTING_RES = 1024;
 
     private final Minecraft minecraft;
     private int textureWidth, textureHeight;
@@ -32,126 +29,152 @@ public class PaintableViewportComponent extends AbstractWidget {
     private DynamicTexture painting;
     private Tool currentTool = Tool.BRUSH;
     private int brushSize = 1;
+    protected int paintingWidth = Math.powExact(2, 13);
 
     public int currentColor = 0xFFFF0000;
+    private static final int BORDER_WIDTH = 4;
 
 
     protected static final Identifier TEX_ID = Cartograph.id("painting");
 
-    public PaintableViewportComponent(Minecraft minecraft) {
-        this(minecraft, 0, 0, DEFAULT_WIDTH, DEFAULT_HEIGHT);
+    public PaintableViewportComponent(Minecraft minecraft, int x, int y, int width) {
+        this(minecraft, x, y, width, DEFAULT_PAINTING_RES);
     }
 
-    public PaintableViewportComponent(Minecraft minecraft, int x, int y, int width, int height) {
-        super(x, y, width, height, Component.empty());
-        this.minecraft = minecraft;
-        this.center = new Vector2d(0, 0);
-        this.image = new NativeImage(NativeImage.Format.RGBA, DEFAULT_X, DEFAULT_Y, false);
-        this.image.fillRect(0, 0, DEFAULT_X, DEFAULT_Y, 0x8800FFFF);
-        this.textureHeight = DEFAULT_Y;
-        this.textureWidth = DEFAULT_X;
-        this.painting = new DynamicTexture(TEX_ID::toString, this.image);
-        this.minecraft.getTextureManager().register(TEX_ID, this.painting);
-    }
-
-    public void update() {
-    }
-
-    private Vector2i toImageCoords(double x, double y) {
-        return this.toImageCoords(new Vector2d(x, y));
-    }
-
-    private Vector2i toImageCoords(Vector2d componentCoords) {
-        Vector2d offsetPos = componentCoords.sub(this.center).sub(this.getX(), this.getY());
-        Vector2i rounded = new Vector2i(Mth.floor(offsetPos.x), Mth.floor(offsetPos.y));
-        return rounded.mul(this.painting.getPixels().getWidth() / this.width);
-    }
-
-
-    @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        if (!event.hasShiftDown()) {
-            Vector2i px = this.toImageCoords(event.x(), event.y());
-            this.paint(px);
+    public PaintableViewportComponent(Minecraft minecraft, int x, int y, int width, int painting_resolution) {
+            super(x, y, width, width, Component.empty());
+            this.minecraft = minecraft;
+            this.center = new Vector2d(0, 0);
+            this.image = new NativeImage(NativeImage.Format.RGBA, paintingWidth, paintingWidth, false);
+            this.image.fillRect(0, 0, paintingWidth, paintingWidth, 0xFF444444);
+            this.image.fillRect(BORDER_WIDTH, BORDER_WIDTH, paintingWidth - BORDER_WIDTH * 2, paintingWidth - BORDER_WIDTH * 2, 0x88000000);
+            this.textureHeight = paintingWidth;
+            this.textureWidth = paintingWidth;
+            this.painting = new DynamicTexture(TEX_ID::toString, this.image);
+            this.minecraft.getTextureManager().register(TEX_ID, this.painting);
         }
 
-    }
-
-
-//    private void maskBrush(Vector2i center) {
-//
-//    }
-
-    private void paint(Vector2i px) {
-        if (px.x < 0 || px.x > DEFAULT_X || px.y < 0 || px.y > DEFAULT_Y) {
-            return;
+        public void update() {
         }
-        switch (this.currentTool) {
-            case BRUSH -> {
-                this.painting.getPixels().setPixel(px.x, px.y, this.currentColor);
-                break;
-            }
-            case ERASER -> {
-                this.painting.getPixels().setPixel(px.x, px.y, 0x00_00_00_00);
-                break;
+
+        private Vector2i toImageCoords(double x, double y) {
+            return this.toImageCoords(new Vector2d(x, y));
+        }
+
+        private Vector2i toImageCoords(Vector2d componentCoords) {
+            Vector2d offsetPos = componentCoords.sub(this.center).sub(this.getX(), this.getY());
+            offsetPos = offsetPos.mul((float)(this.painting.getPixels().getWidth()) / (float)this.width);
+            Vector2i rounded = new Vector2i(Mth.floor(offsetPos.x), Mth.floor(offsetPos.y));
+            return rounded;
+        }
+
+        @Override
+        public void onClick(MouseButtonEvent event, boolean doubleClick) {
+            if (event.hasControlDown()) {
+                this.brushSize++;
+                if (event.hasAltDown()) {
+                    this.brushSize += 4;
+                }
+            } else if (event.hasShiftDown()) {
+                if (this.brushSize > 1) {
+                    this.brushSize--;
+                    if (event.hasAltDown() && this.brushSize > 4) {
+                        this.brushSize -= 4;
+                    }
+                }
+            } else {
+                Vector2i px = this.toImageCoords(event.x(), event.y());
+                this.paint(px);
             }
         }
-        this.painting.upload();
 
-    }
+
+        private void applyBrushStroke(Vector2i center, int color, int brushSize) {
+            if (brushSize <= 0) return;
+            if (brushSize == 1) {
+                this.painting.getPixels().setPixel(center.x, center.y, color);
+            }
+            else {
+                int radius = brushSize - 1;
+                this.painting.getPixels().fillRect(
+                        Math.max(0, center.x - radius),
+                        Math.max(0, center.y - radius),
+                        Math.min(paintingWidth - center.x + radius, radius*2),
+                        Math.min(paintingWidth - center.y + radius, radius*2),
+                        color
+                );
+            }
+        }
+
+        private void paint(Vector2i px) {
+            if (px.x < 0 || px.x >= paintingWidth || px.y < 0 || px.y >= paintingWidth) {
+                return;
+            }
+            switch (this.currentTool) {
+                case BRUSH -> this.applyBrushStroke(px, this.currentColor, this.brushSize);
+                case ERASER -> this.applyBrushStroke(px, 0x00_00_00_00, this.brushSize);
+            }
+            this.painting.upload();
+
+        }
 
 //    @Override
 //    public void onRelease(MouseButtonEvent event) {
 //        this.painting.upload();
 //    }
 
-    @Override
-    protected void onDrag(MouseButtonEvent event, double dx, double dy) {
-        if (event.hasShiftDown()) {
-            this.center.add(dx * this.zoom, dy * this.zoom);
-        } else {
-            Vector2i px = this.toImageCoords(event.x(), event.y());
-            this.paint(px);
+        @Override
+        protected void onDrag(MouseButtonEvent event, double dx, double dy) {
+            if (event.hasShiftDown()) {
+                this.center.add(dx * this.zoom, dy * this.zoom);
+            } else {
+                Vector2i px = this.toImageCoords(event.x(), event.y());
+                this.paint(px);
+            }
+        }
+        public int setBrushSize(int size) {
+            this.brushSize = size;
+            return this.brushSize;
+        }
+        public int getBrushSize() {
+            return this.brushSize;
+        }
+        public Tool setCurrentTool(Tool tool) {
+            this.currentTool = tool;
+            return tool;
+        }
+
+        public Tool getCurrentTool() {
+            return this.currentTool;
+        }
+
+        public int getZoom() {
+            return this.zoom;
+        }
+        public int setZoom(int zoom) {
+            this.zoom = zoom;
+            return this.zoom;
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+            graphics.blit(
+                    RenderPipelines.GUI_TEXTURED, TEX_ID,
+                    Mth.floor(this.getX() + center.x),
+                    Mth.floor(this.getY() + center.y),
+                    0.0F, 0.0F,
+                    this.width, this.height,
+                    this.width, this.height
+            );
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+
+        }
+        public enum Tool {
+            ERASER,
+            BRUSH,
+            PAN
         }
     }
-    public int setBrushSize(int size) {
-        this.brushSize = size;
-        return this.brushSize;
-    }
-    public int getBrushSize() {
-        return this.brushSize;
-    }
-    public Tool setCurrentTool(Tool tool) {
-        this.currentTool = tool;
-        return tool;
-    }
-
-    public Tool getCurrentTool() {
-        return this.currentTool;
-    }
-
-    public int getZoom() {
-        return this.zoom;
-    }
-    public int setZoom(int zoom) {
-        this.zoom = zoom;
-        return this.zoom;
-    }
-
-    @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        graphics.blit(
-        RenderPipelines.GUI_TEXTURED, TEX_ID, Mth.ceil(this.getX() + center.x), Mth.ceil(this.getY() + center.y), 0.0F, 0.0F, this.getWidth(), this.getHeight(), this.textureWidth, this.textureHeight
-        );
-    }
-
-    @Override
-    protected void updateWidgetNarration(NarrationElementOutput output) {
-
-    }
-    public enum Tool {
-        ERASER,
-        BRUSH,
-        PAN
-    }
-}
