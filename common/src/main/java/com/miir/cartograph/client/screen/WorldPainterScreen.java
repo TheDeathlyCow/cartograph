@@ -2,8 +2,8 @@ package com.miir.cartograph.client.screen;
 
 import com.ibm.icu.text.Collator;
 import com.miir.cartograph.client.gui.components.PaintableViewportComponent;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.thedeathlycow.novoatlas.impl.v2.image.atlas.map.biome.ColorMappingData;
-import com.thedeathlycow.novoatlas.impl.v2.image.atlas.map.biome.ColorMappings;
 import com.thedeathlycow.novoatlas.impl.v2.registry.NovoAtlasRegistries;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -29,6 +29,9 @@ import net.minecraft.world.level.biome.Biomes;
 import org.jspecify.annotations.Nullable;
 
 import java.awt.*;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.*;
 import java.util.List;
 
@@ -132,6 +135,12 @@ public class WorldPainterScreen extends Screen {
     }
 
     public void generate() {
+//        NativeImage image = this.viewport.getPainting();
+//        try {
+//            image.writeToFile(new File(""));
+//        } catch (IOException ioe) {
+//            System.err.println("Couldn't write image file.");
+//        }
         this.minecraft.gui.setScreen(parent);
     }
 
